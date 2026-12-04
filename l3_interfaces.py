@@ -229,7 +229,9 @@ def main():
         # multi_result[0] is our task's own Result; [1] would be the netmiko sub-task.
         if multi_result.failed:
             print(f"\n=== {hostname} === FAILED")
-            print("  " + str(multi_result.exception or multi_result[0].result))
+            failed = [r for r in multi_result if r.failed]
+            err = failed[-1].exception or failed[-1].result
+            print("  " + str(err))
             continue
         print_report(hostname, multi_result[0].result)
 

@@ -3,3 +3,1016 @@
 2026-12-04 10:52:49,238 -  nornir.core -  WARNING -        run() - Task 'get_l3_interfaces' has not been run – 0 hosts selected
 2026-12-04 10:54:38,364 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 3 hosts
 2026-12-04 11:56:35,799 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 3 hosts
+2026-12-04 12:03:31,654 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 21 hosts
+2026-12-04 12:03:31,729 - nornir.core.task -    ERROR -      start() - Host 'GIR-B206-AVID-PRODUCTIONS-SW-2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:31,730 - nornir.core.task -    ERROR -      start() - Host 'GIR-B206-AVID-PRODUCTIONS-SW-2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:31,731 - nornir.core.task -    ERROR -      start() - Host 'GIR-G127-AS01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:31,733 - nornir.core.task -    ERROR -      start() - Host 'GIR-G127-AS01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:31,772 - nornir.core.task -    ERROR -      start() - Host 'HOC-SWR-01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:31,774 - nornir.core.task -    ERROR -      start() - Host 'HOC-SWR-01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:31,808 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG-C4HUB-IPTV-SW01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:31,809 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG-C4HUB-IPTV-SW01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:32,995 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:03:32,996 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:33,036 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:03:33,037 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:45,548 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 21 hosts
+2026-12-04 12:03:45,610 - nornir.core.task -    ERROR -      start() - Host 'GIR-G127-AS01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:45,611 - nornir.core.task -    ERROR -      start() - Host 'GIR-B206-AVID-PRODUCTIONS-SW-2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:45,613 - nornir.core.task -    ERROR -      start() - Host 'GIR-G127-AS01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:45,615 - nornir.core.task -    ERROR -      start() - Host 'GIR-B206-AVID-PRODUCTIONS-SW-2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:45,677 - nornir.core.task -    ERROR -      start() - Host 'HOC-SWR-01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:45,680 - nornir.core.task -    ERROR -      start() - Host 'HOC-SWR-01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:45,722 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG-C4HUB-IPTV-SW01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 443, in connect
+    t.start_client(timeout=timeout)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 706, in start_client
+    raise e
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2094, in run
+    self._handler_table[ptype](m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2214, in _negotiate_keys
+    self._parse_kex_init(m)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/transport.py", line 2442, in _parse_kex_init
+    raise IncompatiblePeer(
+paramiko.ssh_exception.IncompatiblePeer: Incompatible ssh peer (no acceptable kex algorithm)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1206, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: 
+A paramiko SSHException occurred during connection creation:
+
+Incompatible ssh peer (no acceptable kex algorithm)
+
+
+2026-12-04 12:03:45,723 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG-C4HUB-IPTV-SW01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:47,123 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:03:47,124 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:47,124 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:03:47,125 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:03:55,566 - nornir.core.task -    ERROR -      start() - Host 'GIR-B111A-AS01': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1153, in establish_connection
+    self.remote_conn_pre.connect(**ssh_connect_params)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/paramiko/client.py", line 364, in connect
+    sock.connect(addr)
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 22, in netmiko_send_command
+    net_connect = task.host.get_connection(CONNECTION_NAME, task.nornir.config)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 600, in get_connection
+    self.open_connection(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/inventory.py", line 654, in open_connection
+    conn_obj.open(
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/connections/netmiko.py", line 57, in open
+    connection = ConnectHandler(**parameters)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/ssh_dispatcher.py", line 516, in ConnectHandler
+    return ConnectionClass(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 491, in __init__
+    self._open()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 509, in _open
+    self.establish_connection()
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1175, in establish_connection
+    raise NetmikoTimeoutException(msg)
+netmiko.exceptions.NetmikoTimeoutException: TCP connection to device failed.
+
+Common causes of this problem are:
+1. Incorrect hostname or IP address.
+2. Wrong TCP port.
+3. Intermediate firewall blocking access.
+
+Device settings: cisco_ios 172.25.8.64:22
+
+
+2026-12-04 12:03:55,568 - nornir.core.task -    ERROR -      start() - Host 'GIR-B111A-AS01': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:08:00,246 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 21 hosts
+2026-12-04 12:08:01,657 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:08:01,658 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:08:01,717 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:08:01,719 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:09:49,589 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 2 hosts
+2026-12-04 12:09:51,037 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:09:51,038 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:09:51,089 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:09:51,090 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:12:13,125 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 2 hosts
+2026-12-04 12:12:14,635 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:12:14,636 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'netmiko_send_command' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir_netmiko/tasks/netmiko_send_command.py", line 28, in netmiko_send_command
+    result = net_connect.send_command(command_string, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 653, in wrapper_decorator
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/base_connection.py", line 1854, in send_command
+    return_val = structured_data_converter(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 608, in structured_data_converter
+    structured_output_tfsm = get_structured_data_textfsm(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 407, in get_structured_data_textfsm
+    output = _textfsm_parse(
+             ^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/netmiko/utilities.py", line 363, in _textfsm_parse
+    tfsm_parse(raw_output, attrs)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 278, in ParseCmd
+    self.table = self._ParseCmdItem(self.raw, template_file=template_files[0])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/clitable.py", line 312, in _ParseCmdItem
+    for record in fsm.ParseText(cmd_input):
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 917, in ParseText
+    self._CheckLine(line)
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 966, in _CheckLine
+    if self._Operations(rule, line):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/textfsm/parser.py", line 1048, in _Operations
+    raise TextFSMError(
+textfsm.parser.TextFSMError: State Error raised. Rule Line: 68. Input Line: IP Interface Status for VRF "default"
+2026-12-04 12:12:14,636 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW2': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:12:14,637 - nornir.core.task -    ERROR -      start() - Host 'GIR-LG306-C5-AVIDCORE-SW1': task 'get_l3_interfaces' failed
+Traceback (most recent call last):
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 112, in start
+    r = self.task(self, **self.params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/l3_interfaces.py", line 173, in get_l3_interfaces
+    reply = task.run(task=netmiko_send_command,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/robertsc/netauto/.venv/lib/python3.12/site-packages/nornir/core/task.py", line 186, in run
+    raise NornirSubTaskError(task=run_task, result=r)
+nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
+
+2026-12-04 12:13:35,291 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 2 hosts

@@ -92,12 +92,12 @@ GIR-LG-C4HUB-SW01:
 GIR-LG306-C5-AVIDCORE-SW1:
   hostname: 172.25.8.15
   groups:
-    - cisco_ios
+    - cisco_nxos
 
 GIR-LG306-C5-AVIDCORE-SW2:
   hostname: 172.25.8.16
   groups:
-    - cisco_ios
+    - cisco_nxos
 
 HOC-SWR-01:
   hostname: 172.26.12.253
