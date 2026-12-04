@@ -1,12 +1,6 @@
----
-ios_xe:
-  platform: cisco_ios
-
-ios:
-  platform: cisco_ios
-
-nx_os:
-  platform: cisco_nxos
-
-eos:
-  platform: arista_eos
+cisco_ios:
+  platform: ios
+cisco_nxos:
+  platform: nxos
+arista_eos:
+  platform: eos
