@@ -1,0 +1,2 @@
+2026-12-03 18:39:50,651 -  nornir.core -     INFO -        run() - Running task 'netmiko_send_command' with args {'command_string': 'show vlan brief', 'use_textfsm': True} on 1 hosts
+2026-12-03 18:41:30,331 -  nornir.core -     INFO -        run() - Running task 'netmiko_send_command' with args {'command_string': 'show ip interface brief', 'use_textfsm': True} on 1 hosts
