@@ -383,7 +383,7 @@ def print_summary(found, failed, skipped):
             print(f"\n  {os_name}")
             current_os = os_name
         versions = table[(os_name, component)]
-        flag = "  <-- MIXED" if len(versions) > 1 else ""
+        flag = "  <-- MIXED" if len(versions) > 1 else "" # this is applied to standalone and switch stacks
         print(f"    {component}{flag}")
         for version, hosts in sorted(versions.items()):
             print(f"      {version:<16}{len(hosts):>3} host(s): {', '.join(sorted(hosts))}")
