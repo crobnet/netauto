@@ -1,64 +1,66 @@
 """
 Software version report with Nornir.
- 
+
 Connects to each switch, runs `show version`, and lists every piece of
 software on it that you might have to upgrade, plus model, serial, uptime and
 last reload reason. What "every piece" means depends on the platform:
- 
+
     Cisco IOS     (Nornir platform "ios")   IOS image, boot loader
-    Cisco IOS-XE  (also platform "ios")     IOS-XE image + install/bundle mode, ROMMON,
-                                            and the version on each stack member
+    Cisco IOS-XE  (also platform "ios")     IOS-XE image + install/bundle mode, ROMMON
     Cisco NX-OS   (Nornir platform "nxos")  NX-OS image, BIOS, and kickstart on
                                             older Nexus (5000/6000/7000)
     Arista EOS    (Nornir platform "eos")   EOS image, Aboot (Arista's boot loader)
- 
+
+On a Cisco stack (IOS or IOS-XE) it lists every member's model, serial and
+version, not just the switch you logged in to.
+
 Hosts on any other platform are skipped and listed as skipped.
- 
+
 At the end a summary groups the hosts by OS, component and version, and flags
 any component running more than one version across your switches. If you fill
 in TARGET_VERSIONS below, each host's main OS version is also checked against
 the version it should be running.
- 
+
 Run it:
     python os_versions.py                      # every host in hosts.yaml
     python os_versions.py core-sw1 dc-leaf2    # just these hosts
     python os_versions.py core-sw1,dc-leaf2    # commas work too
- 
+
 The password is never stored: it comes from the NET_PASS environment variable
 for this shell session, or you are prompted for it.
 """
- 
+
 import getpass
 import os
 import re
 import sys
 from collections import defaultdict
- 
+
 from nornir import InitNornir
 from nornir.core.exceptions import NornirSubTaskError
 from nornir.core.task import Result, Task
 from nornir_netmiko.tasks import netmiko_send_command
 from ntc_templates.parse import parse_output
- 
+
 # ---------------------------------------------------------------------------
 # 1. Settings
 # ---------------------------------------------------------------------------
 COMMAND = "show version"
- 
+
 # EOS only shows the Aboot version in `show version detail`. That output is
 # long, so we just ask for the one line we need.
 EOS_ABOOT_COMMAND = "show version detail | include Aboot"
- 
+
 # Nornir platform -> the platform name ntc-templates uses for its templates.
 # IOS-XE uses the same "cisco_ios" template as classic IOS.
 SUPPORTED = {"ios": "cisco_ios", "nxos": "cisco_nxos", "eos": "arista_eos"}
- 
+
 # Optional: the version each OS *should* run. Leave a value as None to skip
 # the check for that OS. Write versions the way the report prints them.
 # Example: {"IOS": "15.2(7)E8", "IOS-XE": "17.9.4a", "NX-OS": "10.3(5)", "EOS": "4.31.2F"}
 TARGET_VERSIONS = {"IOS": None, "IOS-XE": None, "NX-OS": None, "EOS": None}
- 
- 
+
+
 # ---------------------------------------------------------------------------
 # 2. Parsing helpers
 # ---------------------------------------------------------------------------
@@ -68,11 +70,11 @@ TARGET_VERSIONS = {"IOS": None, "IOS-XE": None, "NX-OS": None, "EOS": None}
 # IOS-XE. Those are in the raw text, so we ask Netmiko for the raw output, run
 # the same ntc-templates parser Netmiko would have used, and pick the extra
 # lines out with a few regular expressions.
- 
- 
+
+
 def textfsm_parse(netmiko_platform, raw):
     """Parse with ntc-templates. Returns a list of dicts, or None if it fails.
- 
+
     TextFSM can fail two ways: raise an error (a line the template doesn't
     expect), or return the raw string / an empty list. Both mean "no match".
     """
@@ -83,25 +85,25 @@ def textfsm_parse(netmiko_platform, raw):
     if isinstance(parsed, str) or not parsed:
         return None
     return parsed
- 
- 
+
+
 def first(value):
     """Some template fields are lists (e.g. one serial per stack member).
     Return the first entry, or the value itself if it isn't a list."""
     if isinstance(value, list):
         return value[0] if value else ""
     return value or ""
- 
- 
+
+
 def find(pattern, raw):
     """Return the first regex group found in the raw output, or "" if none."""
     match = re.search(pattern, raw, re.MULTILINE)
     return match.group(1) if match else ""
- 
- 
+
+
 def cisco_boot_version(raw):
     """The boot loader / ROMMON version on IOS and IOS-XE.
- 
+
     It turns up in different places depending on the hardware:
       BOOTLDR: C2960X Boot Loader (C2960X-HBOOT-M) Version 15.2(7r)E2, ...   (Catalyst)
       BOOTLDR: System Bootstrap, Version 17.11.1r, RELEASE SOFTWARE (P)      (Catalyst 9000)
@@ -112,37 +114,82 @@ def cisco_boot_version(raw):
     """
     return (find(r"^BOOTLDR:.*?Version\s+([^,\s]+)", raw)
             or find(r"^ROM:\s+(?:.*?Version\s+)?(\d[^,\s]*)", raw))
- 
- 
+
+
+SERIAL_LINE = r"^System\s+[Ss]erial\s+[Nn]umber\s*:\s*(\S+)"
+
+
+# This is used for IOS/IOS-XE only - not required for NX-OS or EOS
 def stack_members(raw):
-    """Read the "Switch Ports Model SW Version SW Image" table at the end of
-    Catalyst output. Returns [(switch number, model, version), ...]; empty on
-    routers and other boxes without the table."""
+    """Every switch in a Catalyst stack, with its model, serial and version.
+
+    Catalyst `show version` is laid out like this:
+
+        ...details of the switch you are logged in to (the active one)...
+        System Serial Number : FOC2318L0XY
+        Switch Ports Model     SW Version  SW Image     <- one row per member;
+             1 41    C9300-24P 17.09.04a   CAT9K_IOSXE     "*" marks the active one
+        *    2 64    C9300-48P 17.09.04a   CAT9K_IOSXE
+        Switch 01                                       <- then one block per
+        ---------                                          *other* member
+        System Serial Number : FOC2317L1AA
+
+    The TextFSM template collects serials in the order they appear: the active
+    switch first, then the others. That isn't switch-number order, so pairing
+    that list with the table could give a switch another member's serial.
+    Instead we match each serial to its switch number using the "Switch 0N"
+    headings, and give the active switch the serial printed before the table.
+
+    Returns a list of dicts (number, model, serial, version, active), one per
+    member, in switch-number order. Empty on boxes without the table (routers).
+    """
     if "Switch Ports" not in raw:
         return []
-    table = raw.split("Switch Ports", 1)[1]
-    rows = re.findall(r"^\*?\s+(\d+)\s+\d+\s+(\S+)\s+(\S+)\s+\S+", table, re.MULTILINE)
-    return [(int(num), model, version) for num, model, version in rows]
- 
- 
+    before_table, table_and_after = raw.split("Switch Ports", 1) # Split raw at the first instance of "Swtich Ports"
+
+    rows = re.findall(r"^(\*?)\s+(\d+)\s+\d+\s+(\S+)\s+(\S+)\s+\S+",
+                      table_and_after, re.MULTILINE)
+
+    # Serial per switch number from the "Switch 0N" blocks after the table.
+    # re.split with a (group) returns [text, "1", block 1, "3", block 3, ...].
+    serials = {}
+    parts = re.split(r"^Switch\s+0*(\d+)\s*$", table_and_after, flags=re.MULTILINE) # re.MULTILINE ensures that ^ and $ mean the start and end of each line
+    for num, block in zip(parts[1::2], parts[2::2]):
+        serials[int(num)] = find(SERIAL_LINE, block)
+
+    # The active switch's serial is in the part before the table.
+    active_serial = (find(SERIAL_LINE, before_table)
+                     or find(r"^[Pp]rocessor\s+board\s+ID\s+(\S+)", before_table))
+
+    members = []
+    for star, num, model, version in rows:
+        num = int(num)
+        active = star == "*" # sets active to True if star is "*"
+        serial = active_serial if active else serials.get(num, "")
+        members.append({"number": num, "model": model, "serial": serial or "not shown",
+                        "version": version, "active": active})
+    return sorted(members, key=lambda m: m["number"]) # returns members sorted by number
+
+
 # ---------------------------------------------------------------------------
 # 3. One summariser per platform: parsed + raw output -> one simple dict
 # ---------------------------------------------------------------------------
 # Each returns the same keys, so the report code doesn't care which platform
 # the data came from. "software" is an ordered dict of
-# component name -> version, the main OS first.
- 
- 
+# component name -> version, the main OS first. "stack" lists the members of a
+# Cisco stack (empty for a single switch and on NX-OS/EOS).
+
+
 def summarise_ios(entry, raw):
     """IOS and IOS-XE: template cisco_ios_show_version, plus raw-text checks.
- 
+
     Fields used: VERSION, HOSTNAME, HARDWARE (list), SERIAL (list), UPTIME,
     RELOAD_REASON, RUNNING_IMAGE.
     """
     is_xe = re.search(r"IOS[ -]XE Software", raw) is not None
     os_name = "IOS-XE" if is_xe else "IOS"
     software = {os_name: entry["version"]}
- 
+
     if is_xe:
         # Install mode boots from packages.conf; bundle mode boots the .bin
         # file directly. It matters for how you upgrade (install add/activate
@@ -150,34 +197,36 @@ def summarise_ios(entry, raw):
         image = entry["running_image"]
         software["Boot mode"] = ("install" if image.endswith(".conf")
                                  else "bundle" if image.endswith(".bin") else "unknown")
- 
+
     software["ROMMON" if is_xe else "Boot loader"] = cisco_boot_version(raw) or "not shown"
- 
-    # On a stack, every member should run the same version. List each one.
+
+    # On a stack, keep every member's model, serial and version (for the
+    # asset inventory, and to spot members left on an old version). A single
+    # switch has a one-row table too; we don't need it then.
     members = stack_members(raw)
-    if len(members) > 1:
-        for num, model, version in members:
-            software[f"Switch {num}"] = version
- 
+    stack = members if len(members) > 1 else []
+
     return {
         "os": os_name,
         "version": entry["version"],
         "software": software,
+        "stack": stack,
+        # Model and serial of the switch you're logged in to (the active one
+        # on a stack). Stack members are listed in "stack".
         "model": first(entry["hardware"]),
-        "members": max(len(members), 1),
         "serial": first(entry["serial"]),
         "device_hostname": entry["hostname"],
         "uptime": entry["uptime"],
         "reload_reason": entry["reload_reason"],
     }
- 
- 
+
+
 def summarise_nxos(entry, raw):
     """Cisco NX-OS: template cisco_nxos_show_version, plus raw-text checks.
- 
+
     Fields used: OS (the version), BIOS, PLATFORM (model), SERIAL, HOSTNAME,
     UPTIME, LAST_REBOOT_REASON.
- 
+
     Nexus 9000/3000 run one NX-OS image ("NXOS: version ..."). Older Nexus
     (5000/6000/7000) run two images, kickstart and system; the template stores
     the system one in OS, and we read the kickstart line ourselves.
@@ -190,23 +239,23 @@ def summarise_nxos(entry, raw):
     if kickstart:
         software["Kickstart"] = kickstart
     software["BIOS"] = entry["bios"].split()[0] if entry["bios"] else "not shown"
- 
+
     return {
         "os": "NX-OS",
         "version": version,
         "software": software,
         "model": entry["platform"],
-        "members": 1,
+        "stack": [],
         "serial": entry["serial"],
         "device_hostname": entry["hostname"],
         "uptime": entry["uptime"],
         "reload_reason": entry["last_reboot_reason"],
     }
- 
- 
+
+
 def eos_aboot_version(aboot_raw):
     """Pull the Aboot version out of `show version detail | include Aboot`.
- 
+
     The line looks like "Aboot   Aboot-norcal9-9.0.3-4core-14281254". The
     middle part ("norcal9") is the hardware family; 9.0.3 is the version.
     """
@@ -214,11 +263,11 @@ def eos_aboot_version(aboot_raw):
     if not full:
         return "not shown"
     return find(r"(\d+\.\d+\.\d+)", full) or full
- 
- 
+
+
 def summarise_eos(entry, raw, aboot_raw=""):
     """Arista EOS: template arista_eos_show_version, plus the Aboot line.
- 
+
     Fields used: IMAGE (the version, e.g. 4.31.2F), MODEL, SERIAL_NUMBER,
     UPTIME. EOS `show version` has no hostname or reload reason.
     """
@@ -227,76 +276,84 @@ def summarise_eos(entry, raw, aboot_raw=""):
         "version": entry["image"],
         "software": {"EOS": entry["image"], "Aboot": eos_aboot_version(aboot_raw)},
         "model": entry["model"],
-        "members": 1,
+        "stack": [],
         "serial": entry["serial_number"],
-        "device_hostname": "",
+        "device_hostname": "", # This only impacts device calls itself
         "uptime": entry["uptime"],
         "reload_reason": "",
     }
- 
- 
+
+
 def parse_show_version(platform, raw, aboot_raw=""):
     """Raw output -> summary dict. Raises ValueError if it can't be parsed.
- 
+
     aboot_raw is only used on EOS (the output of EOS_ABOOT_COMMAND).
     """
     parsed = textfsm_parse(SUPPORTED[platform], raw)
     if parsed is None:
         raise ValueError("TextFSM could not parse the output. First lines:\n"
-                         + "\n".join(raw.strip().splitlines()[:5]))
+                         + "\n".join(raw.strip().splitlines()[:5])) # Returns first 5 lines of the output
     if platform == "eos":
         return summarise_eos(parsed[0], raw, aboot_raw)
     if platform == "nxos":
         return summarise_nxos(parsed[0], raw)
     return summarise_ios(parsed[0], raw)
- 
- 
+
+
 # ---------------------------------------------------------------------------
 # 4. The Nornir task: runs once per host, in parallel
 # ---------------------------------------------------------------------------
 def get_os_version(task: Task) -> Result:
     raw = task.run(task=netmiko_send_command, command_string=COMMAND).result
- 
+
     aboot_raw = ""
     if task.host.platform == "eos":
         aboot_raw = task.run(task=netmiko_send_command,
                              command_string=EOS_ABOOT_COMMAND).result
- 
+
     try:
         info = parse_show_version(task.host.platform, raw, aboot_raw)
     except ValueError as err:
         return Result(host=task.host, failed=True, result=str(err))
     return Result(host=task.host, result=info)
- 
- 
+
+
 # ---------------------------------------------------------------------------
 # 5. Helpers for main()
 # ---------------------------------------------------------------------------
 def names_from_args(args):
     """Accept "a b", "a,b" or "a, b" and return ["a", "b"]."""
     return [name for arg in args for name in re.split(r"[,\s]+", arg) if name]
- 
- 
+
+
 def failure_reason(multi_result):
     """Find the real error behind a failed host.
- 
+
     When Netmiko fails (timeout, wrong password, no shared SSH algorithm...)
     our task only sees a generic NornirSubTaskError. The underlying exception
     sits on the Netmiko sub-result, so look there first.
     """
     for r in multi_result:
         if r.exception and not isinstance(r.exception, NornirSubTaskError):
-            lines = [line for line in str(r.exception).splitlines() if line.strip()]
+            lines = [line for line in str(r.exception).splitlines() if line.strip()] # Add lines that are not empty after stripping whitespace
             # Netmiko messages can be long; the first few lines say what happened.
-            return f"{type(r.exception).__name__}: " + "\n    ".join(lines[:4])
+            return f"{type(r.exception).__name__}: " + "\n    ".join(lines[:4]) # returns the name of the type of exception and joings the first four lines with new lines and indentation
     return str(multi_result[0].result)
- 
- 
+
+
 def print_host(name, info):
     print(f"\n=== {name} ===")
-    model = info["model"] + (f" (stack of {info['members']})" if info["members"] > 1 else "")
-    print(f"  Model:    {model}")
-    print(f"  Serial:   {info['serial']}")
+    if info["stack"]:
+        # One line per member, so every model and serial is in the report.
+        print(f"  Stack of {len(info['stack'])}:")
+        print(f"    {'Switch':<8}{'Model':<20}{'Serial':<16}{'Version'}") # Prints the header row of the stack table
+        for m in info["stack"]:
+            switch = f"{m['number']}{' *' if m['active'] else ''}"
+            print(f"    {switch:<8}{m['model']:<20}{m['serial']:<16}{m['version']}")
+        print("    (* = active switch)")
+    else:
+        print(f"  Model:    {info['model']}")
+        print(f"  Serial:   {info['serial']}")
     print(f"  Uptime:   {info['uptime']}")
     if info["reload_reason"]:
         print(f"  Reloaded: {info['reload_reason']}")
@@ -306,21 +363,20 @@ def print_host(name, info):
     print("  Software:")
     for component, version in info["software"].items():
         print(f"    {component:<12}{version}")
- 
- 
+
+
 def print_summary(found, failed, skipped):
     print("\n" + "=" * 60)
     print("SUMMARY")
- 
+
     # (OS, component) -> version -> [hosts]
-    # Stack member lines ("Switch 2") are left out here: they are per-host
-    # detail, and a stack that disagrees with itself gets its own warning below.
+    # Stack members aren't listed here (they're in each host's own section);
+    # a stack whose members disagree gets its own warning below.
     table = defaultdict(lambda: defaultdict(list))
     for name, info in found.items():
         for component, version in info["software"].items():
-            if not component.startswith("Switch "):
-                table[(info["os"], component)][version].append(name)
- 
+            table[(info["os"], component)][version].append(name)
+
     current_os = None
     for (os_name, component) in sorted(table, key=lambda k: (k[0], k[1] != k[0], k[1])):
         if os_name != current_os:  # sorted so the OS line itself comes first
@@ -331,14 +387,14 @@ def print_summary(found, failed, skipped):
         print(f"    {component}{flag}")
         for version, hosts in sorted(versions.items()):
             print(f"      {version:<16}{len(hosts):>3} host(s): {', '.join(sorted(hosts))}")
- 
+
     # A stack whose members don't all run the same version needs fixing.
     for name, info in sorted(found.items()):
-        member_versions = {v for c, v in info["software"].items() if c.startswith("Switch ")}
+        member_versions = {m["version"] for m in info["stack"]}
         if len(member_versions) > 1:
             print(f"\n  WARNING: {name} stack members run different versions: "
                   f"{', '.join(sorted(member_versions))}")
- 
+
     # Optional check against TARGET_VERSIONS.
     off_target = [(name, info) for name, info in found.items()
                   if TARGET_VERSIONS.get(info["os"])
@@ -350,13 +406,13 @@ def print_summary(found, failed, skipped):
         for name, info in sorted(off_target):
             print(f"    {name}: running {info['version']}, "
                   f"target {TARGET_VERSIONS[info['os']]}")
- 
+
     if failed:
         print(f"\n  Failed ({len(failed)}): {', '.join(sorted(failed))}")
     if skipped:
         print(f"  Skipped ({len(skipped)}): {', '.join(sorted(skipped))}")
- 
- 
+
+
 # ---------------------------------------------------------------------------
 # 6. Main
 # ---------------------------------------------------------------------------
@@ -367,17 +423,17 @@ def main():
                     "group_file": "groups.yaml",
                     "defaults_file": "defaults.yaml"},
     })
- 
+
     # Optional: only the hosts named on the command line.
-    wanted = names_from_args(sys.argv[1:])
+    wanted = names_from_args(sys.argv[1:]) #sys.argv[1:] is everything after the script name
     if wanted:
         unknown = [n for n in wanted if n not in nr.inventory.hosts]
         for n in unknown:
             print(f"WARNING: '{n}' is not in hosts.yaml, ignoring it")
-        nr = nr.filter(filter_func=lambda host: host.name in wanted)
+        nr = nr.filter(filter_func=lambda host: host.name in wanted) # filters wanted so only hosts in the inventory remain
         if not nr.inventory.hosts:
             sys.exit("None of the hosts you named are in hosts.yaml.")
- 
+
     # Leave out platforms this script doesn't cover (e.g. a Juniper host), but say so.
     skipped = {name: host.platform for name, host in nr.inventory.hosts.items()
                if host.platform not in SUPPORTED}
@@ -386,16 +442,16 @@ def main():
     nr = nr.filter(filter_func=lambda host: host.platform in SUPPORTED)
     if not nr.inventory.hosts:
         sys.exit("No IOS, IOS-XE, NX-OS or EOS hosts to check.")
- 
+
     # Password from this session's environment, or ask. Nothing is saved to disk.
     nr.inventory.defaults.password = os.environ.get("NET_PASS") or getpass.getpass("Password: ")
- 
+
     results = nr.run(task=get_os_version)
- 
+
     found, failed = {}, []
     for name in sorted(results):
         multi_result = results[name]
-        if multi_result.failed:
+        if multi_result.failed: # True is anything went wrong for that switch
             failed.append(name)
             print(f"\n=== {name} === FAILED")
             print("  " + failure_reason(multi_result))
@@ -403,9 +459,9 @@ def main():
         # multi_result[0] is our task's own Result; the rest are Netmiko sub-tasks.
         found[name] = multi_result[0].result
         print_host(name, found[name])
- 
+
     print_summary(found, failed, list(skipped))
- 
- 
+
+
 if __name__ == "__main__":
     main()
