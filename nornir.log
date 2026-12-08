@@ -1016,3 +1016,4 @@ Traceback (most recent call last):
 nornir.core.exceptions.NornirSubTaskError: Subtask: netmiko_send_command (failed)
 
 2026-12-04 12:13:35,291 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 2 hosts
+2026-12-04 12:18:56,046 -  nornir.core -     INFO -        run() - Running task 'get_l3_interfaces' with args {} on 21 hosts
