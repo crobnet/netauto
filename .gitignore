@@ -1,1 +1,8 @@
-nornir.log
+# Ignore everything in this folder (including all subfolders)
+/*
+
+# ...except Python scripts in this folder
+!/*.py
+
+# Keep this file
+!/.gitignore

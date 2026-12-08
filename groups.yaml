@@ -1,6 +1,0 @@
-cisco_ios:
-  platform: ios
-cisco_nxos:
-  platform: nxos
-arista_eos:
-  platform: eos
