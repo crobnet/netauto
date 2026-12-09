@@ -13,7 +13,7 @@ last reload reason. What "every piece" means depends on the platform:
 
 On a Cisco stack (IOS or IOS-XE) it lists every member's model, serial,
 version, ROMMON and boot mode, not just the switch you logged in to. On an
-IOS-XE stack the ROMMON of each member comes from `show platform`. Classic IOS
+IOS-XE stack the ROMMON of each member comes from `show rom-monitor`. Classic IOS
 stacks (2960-X, 3750...) only show the boot loader of the switch you're logged
 in to, so the other members' boot loaders are reported as "not shown" rather
 than guessed, and boot mode is "n/a" (classic IOS has no install mode).
@@ -56,9 +56,11 @@ COMMAND = "show version"
 EOS_ABOOT_COMMAND = "show version detail | include Aboot"
 
 # On an IOS-XE stack, `show version` only gives the ROMMON of the switch you're
-# logged in to. `show platform` has a "Slot / CPLD Version / Firmware Version"
-# table with one row per stack member; the firmware version is the ROMMON.
-IOSXE_STACK_COMMAND = "show platform"
+# logged in to. This command gives the ROMMON of one member; the script runs it
+# once per member, putting the switch number in place of {number}. There is no
+# "switch all" option. (Older releases also listed it in `show platform`, but
+# 17.15 doesn't.)
+IOSXE_ROMMON_COMMAND = "show rom-monitor switch {number} r0"
 
 # Nornir platform -> the platform name ntc-templates uses for its templates.
 # IOS-XE uses the same "cisco_ios" template as classic IOS.
@@ -133,34 +135,28 @@ def is_ios_xe(raw):
     return True
 
 
-def stack_rommons(platform_raw):
-    """ROMMON per stack member from IOS-XE `show platform`.
+def stack_rommons(rommon_raw):
+    """ROMMON per stack member from IOS-XE `show rom-monitor switch N r0`.
 
-    The table we want looks like this (other tables come before it):
-        Slot      CPLD Version        Firmware Version
-        --------- ------------------- ---------------------------------------
-        1         19061022            17.11.1r
-        2         19061022            17.11.1r
+    rommon_raw is a dictionary {switch number: that command's output}. Each
+    output looks like this:
+        ==========================================================
+        System Bootstrap, Version 17.12.1r, RELEASE SOFTWARE (P)
+        Compiled Mon 04/24/2023 22:21:00.36 by rel
 
-    Returns {switch number: ROMMON version}, e.g. {1: "17.11.1r", 2: "17.11.1r"},
-    or an empty dictionary {} if the table isn't there.
+    Returns {switch number: ROMMON version}, e.g. {1: "17.12.1r", 2: "17.12.1r"},
+    or an empty dictionary {} if we have no output (not a stack, or not IOS-XE).
     """
     rommons = {}
-    if "Firmware Version" not in platform_raw:
+    if rommon_raw is None:
         return rommons
 
-    # Only look at the lines after the table heading, so rows from the other
-    # tables earlier in `show platform` are ignored.
-    table = platform_raw.split("Firmware Version", 1)[1]
-
-    for line in table.splitlines():
-        # A row is: the slot number, the CPLD version, the firmware version.
-        # We capture the slot number and the firmware version.
-        match = re.match(r"\s*(\d+)\s+\S+\s+(\S+)", line)
-        if match is None:
-            continue                   # not a row (e.g. the "-----" line)
-        switch_number = int(match.group(1))
-        rommons[switch_number] = match.group(2)
+    for switch_number, output in rommon_raw.items():
+        # Capture what comes after "Version", up to the next comma or space.
+        # If the command failed (e.g. "% Invalid input"), nothing is found.
+        version = find(r"Version\s+([^,\s]+)", output)
+        if version != "":
+            rommons[switch_number] = version
     return rommons
 
 
@@ -168,7 +164,7 @@ SERIAL_LINE = r"^System\s+[Ss]erial\s+[Nn]umber\s*:\s*(\S+)"
 
 
 # This is used for IOS/IOS-XE only - not required for NX-OS or EOS
-def stack_members(raw, platform_raw=""):
+def stack_members(raw, rommon_raw=None):
     """Every switch in a Catalyst stack, with its model, serial, version,
     ROMMON / boot loader and boot mode.
 
@@ -189,7 +185,7 @@ def stack_members(raw, platform_raw=""):
     Instead we match each serial to its switch number using the "Switch 0N"
     headings, and give the active switch the serial printed before the table.
 
-    ROMMON per member comes from `show platform` (platform_raw, IOS-XE only).
+    ROMMON per member comes from `show rom-monitor` (rommon_raw, IOS-XE only).
     Without it, only the active switch's ROMMON / boot loader is known (from
     `show version`); the others are "not shown".
 
@@ -217,9 +213,9 @@ def stack_members(raw, platform_raw=""):
     active_serial = (find(SERIAL_LINE, before_table)
                      or find(r"^[Pp]rocessor\s+board\s+ID\s+(\S+)", before_table))
 
-    # ROMMON per switch number from `show platform` ({} if we don't have it),
+    # ROMMON per switch number from `show rom-monitor` ({} if we don't have it),
     # and the active switch's own ROMMON / boot loader from `show version`.
-    rommons = stack_rommons(platform_raw)
+    rommons = stack_rommons(rommon_raw)
     active_rommon = cisco_boot_version(before_table)
 
     members = []
@@ -228,7 +224,7 @@ def stack_members(raw, platform_raw=""):
         active = star == "*" # sets active to True if star is "*"
         serial = active_serial if active else serials.get(num, "")
 
-        # ROMMON: from `show platform` if we have it. Otherwise only the
+        # ROMMON: from `show rom-monitor` if we have it. Otherwise only the
         # active switch's is known.
         rommon = rommons.get(num, "")
         if rommon == "" and active:
@@ -257,7 +253,7 @@ def stack_members(raw, platform_raw=""):
 # Cisco stack (empty for a single switch and on NX-OS/EOS).
 
 
-def summarise_ios(entry, raw, platform_raw=""):
+def summarise_ios(entry, raw, rommon_raw=None):
     """IOS and IOS-XE: template cisco_ios_show_version, plus raw-text checks.
 
     Fields used: VERSION, HOSTNAME, HARDWARE (list), SERIAL (list), UPTIME,
@@ -280,7 +276,7 @@ def summarise_ios(entry, raw, platform_raw=""):
     # On a stack, keep every member's model, serial and version (for the
     # asset inventory, and to spot members left on an old version). A single
     # switch has a one-row table too; we don't need it then.
-    members = stack_members(raw, platform_raw)
+    members = stack_members(raw, rommon_raw)
     stack = members if len(members) > 1 else []
 
     return {
@@ -361,11 +357,12 @@ def summarise_eos(entry, raw, aboot_raw=""):
     }
 
 
-def parse_show_version(platform, raw, aboot_raw="", platform_raw=""):
+def parse_show_version(platform, raw, aboot_raw="", rommon_raw=None):
     """Raw output -> summary dict. Raises ValueError if it can't be parsed.
 
     aboot_raw is only used on EOS (the output of EOS_ABOOT_COMMAND).
-    platform_raw is only used on IOS-XE stacks (the output of IOSXE_STACK_COMMAND).
+    rommon_raw is only used on IOS-XE stacks: {switch number: output of
+    IOSXE_ROMMON_COMMAND for that switch}.
     """
     parsed = textfsm_parse(SUPPORTED[platform], raw)
     if parsed is None:
@@ -375,7 +372,7 @@ def parse_show_version(platform, raw, aboot_raw="", platform_raw=""):
         return summarise_eos(parsed[0], raw, aboot_raw)
     if platform == "nxos":
         return summarise_nxos(parsed[0], raw)
-    return summarise_ios(parsed[0], raw, platform_raw)
+    return summarise_ios(parsed[0], raw, rommon_raw)
 
 
 # ---------------------------------------------------------------------------
@@ -389,15 +386,19 @@ def get_os_version(task: Task) -> Result:
         aboot_raw = task.run(task=netmiko_send_command,
                              command_string=EOS_ABOOT_COMMAND).result
 
-    # IOS-XE stack: one more command, for every member's ROMMON.
-    platform_raw = ""
+    # IOS-XE stack: one more command per member, for its ROMMON.
+    rommon_raw = {}
     if task.host.platform == "ios" and is_ios_xe(raw):
-        if len(stack_members(raw)) > 1:
-            platform_raw = task.run(task=netmiko_send_command,
-                                    command_string=IOSXE_STACK_COMMAND).result
+        members = stack_members(raw)
+        if len(members) > 1:
+            for member in members:
+                # e.g. "show rom-monitor switch 2 r0"
+                command = IOSXE_ROMMON_COMMAND.format(number=member["number"])
+                reply = task.run(task=netmiko_send_command, command_string=command)
+                rommon_raw[member["number"]] = reply.result
 
     try:
-        info = parse_show_version(task.host.platform, raw, aboot_raw, platform_raw)
+        info = parse_show_version(task.host.platform, raw, aboot_raw, rommon_raw)
     except ValueError as err:
         return Result(host=task.host, failed=True, result=str(err))
     return Result(host=task.host, result=info)
